@@ -27,4 +27,7 @@ android {
 dependencies {
     implementation(project(":core"))
     implementation(project(":app"))
+
+    implementation(libs.mapbox.maps.android)
+    implementation(libs.play.services.location)
 }

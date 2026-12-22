@@ -51,4 +51,5 @@ dependencies {
     implementation(project(":core"))
     implementation(libs.lottie)
     implementation(libs.shimmer)
+    implementation(libs.play.services.location)
 }

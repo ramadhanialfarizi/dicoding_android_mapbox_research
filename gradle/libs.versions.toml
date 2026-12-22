@@ -21,8 +21,14 @@ androidDatabaseSqlcipher = "4.5.4"
 sqliteKtx = "2.4.0"
 lottie = "6.4.1"
 shimmer = "0.5.0"
+playServicesLocation = "21.3.0"
+
+# Mapbox version
+mapbox = "11.37.1"
 
 [libraries]
+# Mapbox libraries
+mapbox-maps-android = { module = "com.mapbox.maps:android-ndk27", version.ref = "mapbox" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 androidx-constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintLayout" }
@@ -47,6 +53,7 @@ android-database-sqlcipher = { module = "net.zetetic:android-database-sqlcipher"
 androidx-sqlite-ktx = { module = "androidx.sqlite:sqlite-ktx", version.ref = "sqliteKtx" }
 lottie = { module = "com.airbnb.android:lottie", version.ref = "lottie" }
 shimmer = { module = "com.facebook.shimmer:shimmer", version.ref = "shimmer" }
+play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
