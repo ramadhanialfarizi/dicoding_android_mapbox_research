@@ -1,10 +1,26 @@
 package com.dicoding.tourismapp.maps
 
+import android.content.Intent
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import com.dicoding.tourismapp.R
 import com.dicoding.tourismapp.core.data.Resource
+import com.dicoding.tourismapp.core.domain.model.Tourism
+import com.dicoding.tourismapp.detail.DetailTourismActivity
 import com.dicoding.tourismapp.maps.databinding.ActivityMapsBinding
+import com.google.gson.Gson
+import com.mapbox.geojson.Point
+import com.mapbox.maps.Style
+import com.mapbox.maps.extension.style.layers.properties.generated.IconAnchor
+import com.mapbox.maps.extension.style.layers.properties.generated.ProjectionName
+import com.mapbox.maps.extension.style.projection.generated.projection
+import com.mapbox.maps.extension.style.style
+import com.mapbox.maps.plugin.annotation.annotations
+import com.mapbox.maps.plugin.annotation.generated.PointAnnotationOptions
+import com.mapbox.maps.plugin.annotation.generated.createPointAnnotationManager
+import com.mapbox.maps.plugin.scalebar.scalebar
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.context.loadKoinModules
 
@@ -22,6 +38,15 @@ class MapsActivity : AppCompatActivity() {
 
         supportActionBar?.title = "Tourism Map"
 
+        binding.mapView.scalebar.enabled = false
+        binding.mapView.mapboxMap.apply {
+            loadStyle(
+                style(Style.STANDARD) {
+                    +projection(ProjectionName.MERCATOR)
+                }
+            )
+        }
+
         getTourismData()
     }
 
@@ -32,7 +57,8 @@ class MapsActivity : AppCompatActivity() {
                     is Resource.Loading -> binding.progressBar.visibility = View.VISIBLE
                     is Resource.Success -> {
                         binding.progressBar.visibility = View.GONE
-                        binding.tvMaps.text = "This is map of ${tourism.data?.get(0)?.name}"
+//                        binding.tvMaps.text = "This is map of ${tourism.data?.get(0)?.name}"
+                        showMarker(tourism.data)
                     }
 
                     is Resource.Error -> {
@@ -41,6 +67,28 @@ class MapsActivity : AppCompatActivity() {
                         binding.tvError.text = tourism.message
                     }
                 }
+            }
+        }
+    }
+
+    private fun showMarker(dataTourism: List<Tourism>?) {
+        dataTourism?.forEach { data ->
+            val annotationApi = binding.mapView.annotations
+            val pointAnnotationManager = annotationApi.createPointAnnotationManager()
+            val pointAnnotationOptions =
+                PointAnnotationOptions().withPoint(Point.fromLngLat(data.longitude, data.latitude))
+                    .withIconImage(BitmapFactory.decodeResource(resources, R.drawable.red_marker))
+                    .withIconAnchor(IconAnchor.BOTTOM)
+                    .withIconSize(0.3)
+                    .withData(Gson().toJsonTree(data))
+            pointAnnotationManager.create(pointAnnotationOptions)
+            pointAnnotationManager.addClickListener { annotation ->
+                val selectedTourism = Gson().fromJson(annotation.getData(), Tourism::class.java)
+
+                val intent = Intent(this, DetailTourismActivity::class.java)
+                intent.putExtra(DetailTourismActivity.EXTRA_DATA, selectedTourism)
+                startActivity(intent)
+                true
             }
         }
     }
